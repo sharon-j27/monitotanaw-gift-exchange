@@ -4,31 +4,36 @@
 
 ### The problem in my own words
 
-Organizing a gift exchange can be difficult when there are many participants. Manually assigning gift partners can lead to mistakes, repeated names, or someone getting assigned to themselves. MonitoTanaw will make the process easier by automatically assigning a gift recipient to each participant and keeping the results organized and private.
+Offices and classes in Bagong Tanaw experience difficulties organizing their annual Monito-Monita because drawing names manually can result in someone picking their own name. Participants also have difficulty keeping track of their wish lists because they are usually shared through group chats. MonitoTanaw will make the gift exchange easier by automatically assigning recipients and providing a private space for participants to manage their wish lists.
 
 ### Roles
 
 | Role | What they can do |
 |---|---|
-| Organizer / Admin | Manage participants, start the gift exchange draw, and manage system settings. |
-| Participant | View their assigned gift recipient using their personal access code. |
+| Organizer | Create and manage groups, set the budget and exchange date, add participants, and lock the group to start the random draw. |
+| Participant | Log in, view their group, manage their own wish list, see their assigned recipient, and view their recipient's wish list. |
 
 ### Resources (my database tables)
 
 | Resource | Fields |
 |---|---|
-| Participants | id, name, email, access_code |
-| Assignments | id, giver_id, receiver_id |
-| Settings | id, exchange_title, exchange_date |
+| Groups | id, group_name, budget, exchange_date, status, organizer_id |
+| Participants | id, group_id, user_id, first_name, last_name, email |
+| Wish Lists | id, participant_id, item_name, description, preferred_color, estimated_price |
+| Users | id, name, email, password, role |
+| Draws | id, group_id, giver_id, receiver_id, created_at |
 
 ### Key feature
 
-The system automatically generates gift assignments so that every participant receives a different person to give a gift to. PHP must check the assignments before saving them to the database to prevent a participant from being assigned to themselves or having duplicate recipients.
+The system will randomly assign a gift recipient to every participant without allowing anyone to receive their own name. PHP will check and enforce this rule on the server to prevent users from changing their assignments or running the draw more than once.
 
 ### Rules (who can do what)
 
-- Only the organizer or admin can add, edit, or remove participants.
-- Only the organizer or admin can start and manage the gift exchange draw.
-- Participants can only view their own assigned gift recipient.
-- A participant cannot be assigned to themselves.
-- Each participant must have only one assigned gift recipient.
+- Only organizers can create and manage their groups and participants.
+- Only organizers can lock a group and start the random draw.
+- The random draw can only happen once for each group.
+- Organizers cannot see which participant drew whom.
+- Participants can only manage their own wish lists.
+- Participants can only see their assigned recipient and that recipient's wish list.
+- Users must log in before accessing protected pages and API endpoints.
+- PHP must check user roles and permissions to protect private information.
