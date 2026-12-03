@@ -58,31 +58,32 @@ CREATE TABLE draws (
 ) ENGINE=InnoDB;
 
 -- ---------- SAMPLE DATA (demo only) ----------
--- Passwords: org1/org2 = organizer@123   |   part1..part6 = participant@123
+-- user_id and organizer_id are looked up by username, so ids can never mismatch.
+-- Passwords: sharon/org2 = organizer@123   |   bryan, shaira, analy, clark, aerhon, part6 = participant@123
 INSERT INTO users (id, username, name, email, password_hash, role) VALUES
-(1,'org1','Maria Santos','maria.santos@example.com','$2y$10$iOntcVt9dbPM/I/wQD/SzOsR/9eLEcFWS7xMB.FDHZQ7TRc2KFtVS','organizer'),
+(1,'sharon','Sharon Joy Jacinto','sharon@example.com','$2y$10$iOntcVt9dbPM/I/wQD/SzOsR/9eLEcFWS7xMB.FDHZQ7TRc2KFtVS','organizer'),
 (2,'org2','Pedro Reyes','pedro.reyes@example.com','$2y$10$iOntcVt9dbPM/I/wQD/SzOsR/9eLEcFWS7xMB.FDHZQ7TRc2KFtVS','organizer'),
-(3,'part1','Ana Cruz','ana.cruz@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
-(4,'part2','Ben Lopez','ben.lopez@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
-(5,'part3','Carla Dizon','carla.dizon@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
-(6,'part4','Dan Garcia','dan.garcia@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
-(7,'part5','Ella Ramos','ella.ramos@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
+(3,'bryan','Bryan Otacan','bryan@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
+(4,'shaira','Shaira Olingay','shaira@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
+(5,'analy','Analy Magdale','analy@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
+(6,'clark','Clark Lomongo','clark@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
+(7,'aerhon','Aerhon Tejero','aerhon@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant'),
 (8,'part6','Fe Mendoza','fe.mendoza@example.com','$2y$10$CFCq1OfRqPvITl/VSYKlaOfr3yiPrAyzU2kHeqkJjuuVXBV0xl3OO','participant');
 
 INSERT INTO gift_groups (id, group_name, budget, exchange_date, status, organizer_id) VALUES
-(1,'BSIT-3C Monito-Monita',300.00,'2026-12-18','open',1),    -- PASS: open, 4 participants, ready to draw
-(2,'Admin Office Exchange',500.00,'2026-12-20','open',1),     -- FAIL draw: only 1 participant (422)
-(3,'Faculty Christmas Party',400.00,'2026-12-15','locked',2); -- FAIL draw: already drawn (409)
+(1,'BSIT-3C Monito-Monita',300.00,'2026-12-18','open',(SELECT id FROM users WHERE username='sharon')),    -- PASS: open, 4 participants, ready to draw
+(2,'Admin Office Exchange',500.00,'2026-12-20','open',(SELECT id FROM users WHERE username='sharon')),     -- FAIL draw: only 1 participant (422)
+(3,'Faculty Christmas Party',400.00,'2026-12-15','locked',(SELECT id FROM users WHERE username='org2')); -- FAIL draw: already drawn (409)
 
 INSERT INTO participants (id, group_id, user_id, first_name, last_name, email) VALUES
-(1,1,3,'Ana','Cruz','ana.cruz@example.com'),
-(2,1,4,'Ben','Lopez','ben.lopez@example.com'),
-(3,1,5,'Carla','Dizon','carla.dizon@example.com'),
-(4,1,6,'Dan','Garcia','dan.garcia@example.com'),
-(5,2,7,'Ella','Ramos','ella.ramos@example.com'),
-(6,3,3,'Ana','Cruz','ana.cruz@example.com'),
-(7,3,7,'Ella','Ramos','ella.ramos@example.com'),
-(8,3,8,'Fe','Mendoza','fe.mendoza@example.com');
+(1,1,(SELECT id FROM users WHERE username='bryan'),'Bryan','Otacan','bryan@example.com'),
+(2,1,(SELECT id FROM users WHERE username='shaira'),'Shaira','Olingay','shaira@example.com'),
+(3,1,(SELECT id FROM users WHERE username='analy'),'Analy','Magdale','analy@example.com'),
+(4,1,(SELECT id FROM users WHERE username='clark'),'Clark','Lomongo','clark@example.com'),
+(5,2,(SELECT id FROM users WHERE username='aerhon'),'Aerhon','Tejero','aerhon@example.com'),
+(6,3,(SELECT id FROM users WHERE username='bryan'),'Bryan','Otacan','bryan@example.com'),
+(7,3,(SELECT id FROM users WHERE username='aerhon'),'Aerhon','Tejero','aerhon@example.com'),
+(8,3,(SELECT id FROM users WHERE username='part6'),'Fe','Mendoza','fe.mendoza@example.com');
 
 INSERT INTO wish_lists (participant_id, item_name, description, preferred_color, estimated_price) VALUES
 (1,'Tumbler','Insulated, 500ml','Blue',250.00),
@@ -94,7 +95,6 @@ INSERT INTO wish_lists (participant_id, item_name, description, preferred_color,
 (7,'Planner 2027','Weekly layout','Pink',220.00),
 (8,'Umbrella','Foldable','Navy',200.00);
 
--- Group 3 was already drawn: Ana(6) -> Ella(7) -> Fe(8) -> Ana(6)
+-- Group 3 was already drawn: Bryan(6) -> Aerhon(7) -> Fe(8) -> Bryan(6)
 INSERT INTO draws (group_id, giver_id, receiver_id) VALUES
 (3,6,7),(3,7,8),(3,8,6);
-
