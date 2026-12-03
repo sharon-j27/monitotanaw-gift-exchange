@@ -35,9 +35,10 @@ switch ($_SERVER['REQUEST_METHOD']) {
         $total = (int)$c->fetchColumn();
         $st = db()->prepare(
             "SELECT g.id, g.group_name, g.budget, g.exchange_date, g.status, g.organizer_id,
-                    (SELECT COUNT(*) FROM participants p WHERE p.group_id = g.id) AS participant_count
+                    (SELECT COUNT(*) FROM participants p WHERE p.group_id = g.id) AS participant_count,
+                    (SELECT p2.id FROM participants p2 WHERE p2.group_id = g.id AND p2.user_id = ?) AS my_participant_id
              FROM gift_groups g WHERE $where ORDER BY g.exchange_date, g.id LIMIT $per OFFSET $off");
-        $st->execute($args);
+        $st->execute(array_merge([$user['id']], $args));
         $rows = $st->fetchAll();
         if ($id && !$rows) err('Group not found', 404);
         out(paged($rows, $total, $page, $per));

@@ -54,9 +54,15 @@ switch ($_SERVER['REQUEST_METHOD']) {
         $st->execute($args);
         out(paged($st->fetchAll(), $total, $page, $per));
 
-    case 'POST':
+        case 'POST':
         $in = body();
-        $p = own_participant((int)($in['participant_id'] ?? 0), $user);
+        $pid = (int)($in['participant_id'] ?? 0);
+        if (!$pid && !empty($in['group_id'])) {
+            $st = db()->prepare('SELECT id FROM participants WHERE group_id = ? AND user_id = ?');
+            $st->execute([(int)$in['group_id'], $user['id']]);
+            $pid = (int)$st->fetchColumn();
+        }
+        $p = own_participant($pid, $user);
         [$name, $desc, $color, $price] = clean_item($in);
         db()->prepare('INSERT INTO wish_lists (participant_id, item_name, description, preferred_color, estimated_price) VALUES (?,?,?,?,?)')
             ->execute([$p['id'], $name, $desc, $color, $price]);

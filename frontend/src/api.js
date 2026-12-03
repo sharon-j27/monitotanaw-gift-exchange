@@ -1,23 +1,29 @@
-// One place for all calls to your PHP API.
-// ALWAYS use relative paths that start with /api/ so the same code works:
-//   - locally   (Vite forwards /api to XAMPP, see vite.config.js)
-//   - staging   (https://<you>-dev.aws-deployhost.online/api/...)
-//   - production(https://<you>.aws-deployhost.online/api/...)
-// Never hard-code http://localhost/... in your React code.
+// All calls use RELATIVE paths (never http://localhost/...). Session cookie is sent automatically.
+let onUnauthorized = null
+export function setUnauthorizedHandler(fn) { onUnauthorized = fn }
 
-async function request(path, options = {}) {
-  const res = await fetch(`/api/${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
+async function request(method, path, body) {
+  const res = await fetch('/api/' + path, {
+    method,
+    credentials: 'same-origin',
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
+  let data = null
+  try { data = await res.json() } catch { /* not JSON */ }
+  if (!res.ok) {
+    // Session expired or logged out in another tab: send the person back to the login page.
+    if (res.status === 401 && !path.startsWith('login.php') && onUnauthorized) onUnauthorized()
+    const e = new Error((data && data.error) || 'Request failed (' + res.status + ')')
+    e.status = res.status
+    throw e
+  }
   return data
 }
 
 export const api = {
-  get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  del: (path) => request(path, { method: 'DELETE' }),
+  get: (p) => request('GET', p),
+  post: (p, b) => request('POST', p, b ?? {}),
+  put: (p, b) => request('PUT', p, b ?? {}),
+  del: (p) => request('DELETE', p),
 }
