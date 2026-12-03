@@ -17,10 +17,10 @@ Offices and classes in Bagong Tanaw experience difficulties organizing their ann
 
 | Resource | Fields |
 |---|---|
-| Groups | id, group_name, budget, exchange_date, status, organizer_id |
+| Groups (table `gift_groups`) | id, group_name, budget, exchange_date, status, organizer_id |
 | Participants | id, group_id, user_id, first_name, last_name, email |
 | Wish Lists | id, participant_id, item_name, description, preferred_color, estimated_price |
-| Users | id, name, email, password, role |
+| Users | id, username, name, email, password_hash, role |
 | Draws | id, group_id, giver_id, receiver_id, created_at |
 
 ### Key feature
@@ -31,8 +31,10 @@ The system will randomly assign a gift recipient to every participant without al
 
 - Only organizers can create and manage their groups and participants.
 - Only organizers can lock a group and start the random draw.
-- The random draw can only happen once for each group.
+- The random draw can only happen once for each group, and needs at least 2 participants.
+- Once a group is locked, it cannot be edited and participants cannot be added or removed.
 - Organizers cannot see which participant drew whom.
+- Organizers cannot see participants' wish lists.
 - Participants can only manage their own wish lists.
 - Participants can only see their assigned recipient and that recipient's wish list.
 - Users must log in before accessing protected pages and API endpoints.
