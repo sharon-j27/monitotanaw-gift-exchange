@@ -40,7 +40,11 @@ export default function Login({ onLogin }) {
   return (
     <div className="login">
       <div className="card">
-        <Banner title="MonitoTanaw" text="Draw names fairly. Keep wish lists private." deco="🎄🎁" />
+        <Banner
+  title={<>MonitoTanaw<small className="sub">gift-exchange</small></>}
+  text="Draw names fairly. Keep wish lists private."
+  deco="🎄🎁"
+/>
         <Alert error={error} />
         <form onSubmit={submit}>
           <label>Username

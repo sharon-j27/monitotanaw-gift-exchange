@@ -86,3 +86,5 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .pw .eye{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);margin-top:.15rem;border:none;background:transparent;
   color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:.35rem;border-radius:10px}
 .pw .eye:hover{background:var(--soft);color:var(--brand)}
+/* small label under the title */
+.sub{display:block;font-size:.7rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;opacity:.75;margin-top:.15rem}
