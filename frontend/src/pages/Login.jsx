@@ -78,8 +78,8 @@ export default function Login({ onLogin }) {
             <button type="button" className="btn ghost" onClick={() => { setUsername('sharon'); setPassword('organizer@123') }}>
               Organizer<br /><span className="small">sharon / organizer@123</span>
             </button>
-            <button type="button" className="btn ghost" onClick={() => { setUsername('bunao'); setPassword('participant@123') }}>
-              Participant<br /><span className="small">bunao / participant@123</span>
+            <button type="button" className="btn ghost" onClick={() => { setUsername('fe'); setPassword('participant@123') }}>
+              Participant<br /><span className="small">fe / participant@123</span>
             </button>
           </div>
         </div>
