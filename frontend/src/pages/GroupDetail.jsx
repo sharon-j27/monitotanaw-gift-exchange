@@ -290,7 +290,7 @@ export default function GroupDetail({ id }) {
           {/* NEW DROPDOWN - BELOW THE ORIGINAL FIELDS */}
           {!form.id && (
             <label>
-              Select Existing Participant
+              Select Existing Participants
 
               <select
                 value={
